@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>English Tutor</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6C63FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#6C63FF;--primary-dark:#5A52D5;--accent:#FF6B6B;--gold:#FFD700;
+  --bg:#F8F7FF;--card:#FFFFFF;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB;
+  --green:#22C55E;--red:#EF4444;--blue:#3B82F6;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0F0F1A;--card:#1A1A2E;--text:#F1F0FF;--muted:#9CA3AF;--border:#2D2D44;
+}}
+html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+#app{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+
+/* TOPBAR */
+.topbar{padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar h1{font-size:18px;font-weight:700;color:var(--primary);flex:1}
+.topbar .streak{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--accent)}
+.btn-icon{background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;font-size:20px;color:var(--muted);transition:.2s}
+.btn-icon:hover{background:var(--border)}
+
+/* SCROLL AREA */
+.scroll{flex:1;overflow-y:auto;padding:16px}
+.scroll::-webkit-scrollbar{width:4px}
+.scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:600;cursor:pointer;transition:.15s;text-align:center}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:active{background:var(--primary-dark)}
+.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+.btn-sm{padding:8px 16px;font-size:14px;width:auto;display:inline-block}
+.btn-danger{background:var(--red);color:#fff}
+
+/* CARDS */
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+
+/* ONBOARDING */
+#screen-onboard .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+#screen-onboard .logo{font-size:72px;margin-bottom:16px}
+#screen-onboard h2{font-size:28px;font-weight:800;color:var(--primary);margin-bottom:8px}
+#screen-onboard p{font-size:16px;color:var(--muted);margin-bottom:32px;line-height:1.5}
+.input-name{width:100%;padding:14px 16px;font-size:18px;border:2px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);outline:none;margin-bottom:16px}
+.input-name:focus{border-color:var(--primary)}
+
+/* HOME */
+.welcome-banner{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:20px;padding:20px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+.welcome-banner::after{content:'📚';position:absolute;right:16px;top:16px;font-size:48px;opacity:.3}
+.welcome-banner h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.welcome-banner p{font-size:14px;opacity:.9}
+.progress-overall{margin-top:12px}
+.progress-bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:#fff;border-radius:4px;transition:.5s}
+.progress-label{font-size:12px;opacity:.8;margin-top:4px}
+
+.next-lesson-card{background:linear-gradient(135deg,#FF6B6B,#FF8E53);border-radius:16px;padding:16px;color:#fff;margin-bottom:16px;cursor:pointer;transition:.1s}
+.next-lesson-card:active{transform:scale(.98)}
+.next-lesson-card .label{font-size:11px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.next-lesson-card h3{font-size:20px;font-weight:800;margin-bottom:2px}
+.next-lesson-card p{font-size:13px;opacity:.85}
+.next-lesson-card .meta{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;font-weight:600}
+
+.section-title{font-size:16px;font-weight:700;margin:8px 0 12px;color:var(--text)}
+.stage-block{margin-bottom:20px}
+.stage-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.stage-name{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stage-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--primary);color:#fff;font-weight:600}
+.lesson-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:12px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);transition:.15s}
+.lesson-item:active{transform:scale(.98);background:var(--bg)}
+.lesson-item.locked{opacity:.5;cursor:default}
+.lesson-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.lesson-icon.done{background:#DCFCE7}
+.lesson-icon.next{background:#EEF2FF}
+.lesson-icon.locked{background:var(--border)}
+.lesson-info{flex:1}
+.lesson-title{font-size:15px;font-weight:600;margin-bottom:2px}
+.lesson-meta{font-size:12px;color:var(--muted)}
+.lesson-score{font-size:13px;font-weight:700;color:var(--green)}
+
+/* LESSON SCREENS */
+.lesson-header{padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0}
+.lesson-progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.lesson-progress-fill{height:100%;background:var(--primary);border-radius:2px;transition:.4s}
+.lesson-step{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+
+/* VOCAB */
+.vocab-card{background:var(--card);border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:16px;border:1px solid var(--border);cursor:pointer;transition:.2s;user-select:none;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vocab-card:active{transform:scale(.97)}
+.vocab-word{font-size:32px;font-weight:800;color:var(--primary);margin-bottom:8px}
+.vocab-transcription{font-size:16px;color:var(--muted);margin-bottom:12px}
+.vocab-translation{font-size:22px;font-weight:600;color:var(--text)}
+.vocab-hint{font-size:13px;color:var(--muted);margin-top:8px}
+.vocab-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.vocab-counter{font-size:14px;color:var(--muted)}
+.dot-row{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:.2s}
+.dot.active{background:var(--primary)}
+.dot.done{background:var(--green)}
+
+/* GRAMMAR */
+.grammar-rule{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.grammar-rule h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.grammar-rule p{font-size:14px;line-height:1.6;opacity:.95}
+.grammar-example{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid var(--primary)}
+.grammar-example .en{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px}
+.grammar-example .ru{font-size:14px;color:var(--muted)}
+
+/* READING */
+.reading-text{background:var(--card);border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid var(--border);font-size:16px;line-height:1.7;color:var(--text)}
+.reading-text strong{color:var(--primary)}
+.reading-q{background:var(--card);border-radius:12px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
+.reading-q p{font-size:15px;font-weight:600;margin-bottom:10px}
+.reading-input{width:100%;padding:10px 12px;font-size:15px;border:2px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:none;resize:none}
+.reading-input:focus{border-color:var(--primary)}
+.reading-q .feedback{margin-top:8px;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px}
+.feedback.correct{background:#DCFCE7;color:#166534}
+.feedback.wrong{background:#FEE2E2;color:#991B1B}
+
+/* TEST */
+.test-q-num{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.test-question{font-size:18px;font-weight:700;margin-bottom:20px;line-height:1.4}
+.test-options{display:flex;flex-direction:column;gap:10px}
+.test-option{padding:14px 16px;border-radius:12px;border:2px solid var(--border);background:var(--card);font-size:16px;cursor:pointer;transition:.15s;text-align:left;color:var(--text)}
+.test-option:hover{border-color:var(--primary)}
+.test-option.selected{border-color:var(--primary);background:#EEF2FF}
+.test-option.correct{border-color:var(--green);background:#DCFCE7;color:#166534}
+.test-option.wrong{border-color:var(--red);background:#FEE2E2;color:#991B1B}
+
+/* RESULT */
+#screen-result .result-hero{text-align:center;padding:32px 24px}
+.result-emoji{font-size:80px;margin-bottom:16px}
+.result-score{font-size:56px;font-weight:900;color:var(--primary)}
+.result-label{font-size:20px;font-weight:700;margin-bottom:8px}
+.result-msg{font-size:15px;color:var(--muted);margin-bottom:24px;line-height:1.5}
+.badge-earned{background:linear-gradient(135deg,#FFD700,#FFA500);border-radius:16px;padding:16px;text-align:center;margin-bottom:16px}
+.badge-earned .emoji{font-size:40px;margin-bottom:8px}
+.badge-earned h3{font-size:16px;font-weight:700;color:#7C4700}
+.badge-earned p{font-size:13px;color:#A05000}
+
+/* PARENT DASHBOARD */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.metric-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);text-align:center}
+.metric-value{font-size:28px;font-weight:800;color:var(--primary)}
+.metric-label{font-size:12px;color:var(--muted);margin-top:2px}
+
+.chart-container{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--border);margin-bottom:12px}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:80px;margin-bottom:6px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.chart-bar{width:100%;background:var(--primary);border-radius:4px 4px 0 0;min-height:2px;transition:.5s}
+.chart-label{font-size:9px;color:var(--muted);text-align:center}
+
+.stages-progress{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--border);margin-bottom:12px}
+.stage-row{margin-bottom:14px}
+.stage-row:last-child{margin-bottom:0}
+.stage-row-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.stage-row-name{font-size:14px;font-weight:600}
+.stage-row-pct{font-size:13px;font-weight:700;color:var(--primary)}
+.stage-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.stage-bar-fill{height:100%;background:var(--primary);border-radius:4px;transition:.5s}
+
+.badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:4px}
+.badge-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.badge-icon{font-size:30px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--card);border:2px solid var(--border);transition:.2s}
+.badge-icon.earned{background:#FFF9E6;border-color:#FFD700}
+.badge-icon.locked{filter:grayscale(1);opacity:.4}
+.badge-name{font-size:10px;text-align:center;color:var(--muted);line-height:1.2}
+
+.history-table{width:100%;border-collapse:collapse}
+.history-table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;text-align:left;border-bottom:1px solid var(--border)}
+.history-table td{font-size:14px;padding:10px 8px;border-bottom:1px solid var(--border)}
+.history-table td:last-child{font-weight:700;color:var(--primary);text-align:right}
+
+/* TOGGLE */
+.mode-toggle{display:flex;background:var(--border);border-radius:10px;padding:3px;gap:3px}
+.mode-btn{flex:1;padding:7px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);transition:.2s}
+.mode-btn.active{background:var(--card);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ANIMATIONS */
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes slide-up{0%{transform:translateY(30px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.anim-pop{animation:pop .3s ease}
+.anim-slide{animation:slide-up .3s ease}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;font-size:15px;font-weight:600;color:#fff;z-index:9999;animation:slide-up .3s ease;pointer-events:none;max-width:80vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.info{background:var(--primary)}
+.toast.warn{background:#F59E0B}
+.toast.error{background:var(--red)}
+/* UTILITY */
+.gap{height:80px}
+.flex-row{display:flex;align-items:center;gap:8px}
+.spacer{flex:1}
+.mt8{margin-top:8px}
+.mt16{margin-top:16px}
+.text-center{text-align:center}
+.text-muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ONBOARDING -->
+<div id="screen-onboard" class="screen">
+  <div class="hero">
+    <div class="logo">🎓</div>
+    <h2>English Tutor</h2>
+    <p>Твой личный тренажёр английского языка. Учись каждый день — и станешь настоящим экспертом!</p>
+    <input id="name-input" class="input-name" type="text" placeholder="Как тебя зовут?" maxlength="20">
+    <button class="btn btn-primary" onclick="startOnboarding()">Начать учиться! 🚀</button>
+  </div>
+</div>
+
+<!-- HOME (CHILD) -->
+<div id="screen-home" class="screen">
+  <div class="topbar">
+    <h1>🎓 English Tutor</h1>
+    <div class="streak" id="streak-display">🔥 0</div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="mode-child-btn" onclick="setMode('child')">👦 Я</button>
+      <button class="mode-btn" id="mode-parent-btn" onclick="setMode('parent')">👨 Родитель</button>
+    </div>
+  </div>
+  <div class="scroll" id="home-scroll">
+    <div id="welcome-banner" class="welcome-banner">
+      <h2 id="banner-greeting">Привет! 👋</h2>
+      <p id="banner-sub">Готов к занятию?</p>
+      <div class="progress-overall">
+        <div class="progress-bar"><div class="progress-fill" id="overall-progress-fill" style="width:0%"></div></div>
+        <div class="progress-label" id="overall-progress-label">0 из 12 уроков</div>
+      </div>
+    </div>
+    <div id="next-lesson-wrap"></div>
+    <div class="section-title">Все уроки</div>
+    <div id="lessons-list"></div>
+    <div class="gap"></div>
+  </div>
+</div>
+
+<!-- PARENT DASHBOARD -->
+<div id="screen-parent" class="screen">
+  <div class="topbar">
+    <h1>📊 Прогресс</h1>
+    <div class="mode-toggle">
+      <button class="mode-btn" id="mode-child-btn2" onclick="setMode('child')">👦 Ребёнок</button>
+      <button class="mode-btn active" id="mode-parent-btn2" onclick="setMode('parent')">👨 Родитель</button>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-value" id="m-lessons">0</div><div class="metric-label">Уроков пройдено</div></div>
+      <div class="metric-card"><div class="metric-value" id="m-streak">0🔥</div><div class="metric-label">Текущий стрик</div></div>
+      <div class="metric-card"><div class="metric-value" id="m-minutes">0</div><div class="metric-label">Минут всего</div></div>
+      <div class="metric-card"><div class="metric-value" id="m-score">—</div><div class="metric-label">Средний балл</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Активность (14 дней)</div>
+      <div class="chart-container" style="padding:0;border:none">
+        <div class="chart-bars" id="activity-chart"></div>
+      </div>
+    </div>
+
+    <div class="stages-progress card">
+      <div class="card-title">Прогресс по этапам</div>
+      <div id="stages-progress-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Бейджи ({{earned}}/11)</div>
+      <div class="badges-grid" id="badges-showcase"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">История тестов</div>
+      <table class="history-table">
+        <thead><tr><th>Урок</th><th>Дата</th><th>Балл</th></tr></thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+    <div class="gap"></div>
+  </div>
+</div>
+
+<!-- LESSON: VOCAB -->
+<div id="screen-vocab" class="screen">
+  <div class="lesson-header">
+    <button class="btn-icon" onclick="confirmLeaveLesson()">✕</button>
+    <div style="flex:1">
+      <div class="lesson-progress-bar"><div class="lesson-progress-fill" id="vocab-prog" style="width:25%"></div></div>
+    </div>
+    <div class="lesson-step">Шаг 1/4 · Слова</div>
+  </div>
+  <div class="scroll">
+    <div style="text-align:center;margin-bottom:12px">
+      <div class="dot-row" id="vocab-dots"></div>
+    </div>
+    <div id="vocab-card" class="vocab-card anim-pop" onclick="flipVocabCard()">
+      <div class="vocab-word" id="vc-word"></div>
+      <div class="vocab-transcription" id="vc-trans"></div>
+      <div class="vocab-translation" id="vc-ru" style="display:none"></div>
+      <div class="vocab-hint" id="vc-hint">Нажми, чтобы увидеть перевод</div>
+    </div>
+    <div class="vocab-nav">
+      <button class="btn btn-outline btn-sm" id="vocab-prev" onclick="vocabNav(-1)">← Назад</button>
+      <span class="vocab-counter" id="vocab-counter">1 / 1</span>
+      <button class="btn btn-primary btn-sm" id="vocab-next" onclick="vocabNav(1)">Далее →</button>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">💡 Нажми на карточку, чтобы увидеть перевод. Повторяй вслух каждое слово!</p>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON: GRAMMAR -->
+<div id="screen-grammar" class="screen">
+  <div class="lesson-header">
+    <button class="btn-icon" onclick="confirmLeaveLesson()">✕</button>
+    <div style="flex:1">
+      <div class="lesson-progress-bar"><div class="lesson-progress-fill" style="width:50%"></div></div>
+    </div>
+    <div class="lesson-step">Шаг 2/4 · Грамматика</div>
+  </div>
+  <div class="scroll">
+    <div id="grammar-content"></div>
+    <button class="btn btn-primary mt16" onclick="goToReading()">Читать текст →</button>
+    <div class="gap"></div>
+  </div>
+</div>
+
+<!-- LESSON: READING -->
+<div id="screen-reading" class="screen">
+  <div class="lesson-header">
+    <button class="btn-icon" onclick="confirmLeaveLesson()">✕</button>
+    <div style="flex:1">
+      <div class="lesson-progress-bar"><div class="lesson-progress-fill" style="width:75%"></div></div>
+    </div>
+    <div class="lesson-step">Шаг 3/4 · Чтение</div>
+  </div>
+  <div class="scroll">
+    <div id="reading-content"></div>
+    <div id="reading-questions"></div>
+    <button class="btn btn-primary mt16" id="reading-check-btn" onclick="checkReading()">Проверить ответы ✓</button>
+    <button class="btn btn-primary mt16" id="reading-next-btn" style="display:none" onclick="goToTest()">Перейти к тесту →</button>
+    <div class="gap"></div>
+  </div>
+</div>
+
+<!-- LESSON: TEST -->
+<div id="screen-test" class="screen">
+  <div class="lesson-header">
+    <button class="btn-icon" onclick="confirmLeaveLesson()">✕</button>
+    <div style="flex:1">
+      <div class="lesson-progress-bar"><div class="lesson-progress-fill" id="test-prog" style="width:100%"></div></div>
+    </div>
+    <div class="lesson-step" id="test-step-label">Шаг 4/4 · Тест</div>
+  </div>
+  <div class="scroll">
+    <div class="test-q-num" id="test-q-num">Вопрос 1 из 5</div>
+    <div class="test-question" id="test-question"></div>
+    <div class="test-options" id="test-options"></div>
+    <button class="btn btn-primary mt16" id="test-next-btn" style="display:none" onclick="nextTestQuestion()">Следующий →</button>
+    <div class="gap"></div>
+  </div>
+</div>
+
+<!-- LESSON RESULT -->
+<div id="screen-result" class="screen">
+  <div class="scroll">
+    <div class="result-hero anim-pop">
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <div class="result-score" id="result-score">100%</div>
+      <div class="result-label" id="result-label">Отлично!</div>
+      <div class="result-msg" id="result-msg"></div>
+    </div>
+    <div id="new-badges-wrap"></div>
+    <button class="btn btn-primary" onclick="goHome()">На главную 🏠</button>
+    <button class="btn btn-outline mt8" id="retry-btn" onclick="retryLesson()">Повторить урок 🔄</button>
+    <div class="gap"></div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ===================== DATA =====================
+const LESSONS = [
+  // STAGE 1
+  {
+    id:1, stage:1, title:"Я и моя семья",
+    icon:"👨‍👩‍👧", level:"Pre A1 / A1",
+    vocab:[
+      {word:"family",trans:"/ˈfæmɪli/",ru:"семья"},
+      {word:"mother",trans:"/ˈmʌðə/",ru:"мама"},
+      {word:"father",trans:"/ˈfɑːðə/",ru:"папа"},
+      {word:"sister",trans:"/ˈsɪstə/",ru:"сестра"},
+      {word:"brother",trans:"/ˈbrʌðə/",ru:"брат"},
+      {word:"name",trans:"/neɪm/",ru:"имя"},
+      {word:"old",trans:"/əʊld/",ru:"старый / лет"},
+      {word:"years",trans:"/jɪəz/",ru:"годы / лет"},
+    ],
+    grammar:{
+      title:"Глагол to be: am / is / are",
+      explanation:"Глагол <b>to be</b> (быть) — один из главных глаголов английского. Он меняется в зависимости от подлежащего: <b>I am</b>, <b>he/she/it is</b>, <b>we/you/they are</b>.",
+      examples:[
+        {en:"I am ten years old.",ru:"Мне десять лет."},
+        {en:"My sister is eight.",ru:"Моей сестре восемь."},
+        {en:"We are a happy family.",ru:"Мы — счастливая семья."},
+      ]
+    },
+    reading:{
+      text:"My name is <strong>Tom</strong>. I am ten years old. I have a big family. My <strong>mother</strong> is a teacher and my <strong>father</strong> is a doctor. I have one <strong>sister</strong>. Her name is Lucy. She is eight years old. We are happy together!",
+      questions:[
+        {q:"How old is Tom?",key:"ten"},
+        {q:"What is his sister's name?",key:"lucy"},
+        {q:"What does his mother do?",key:"teacher"},
+      ]
+    },
+    test:[
+      {q:"She ___ my sister.",opts:["am","is","are","be"],ans:1},
+      {q:"I ___ ten years old.",opts:["is","are","am","be"],ans:2},
+      {q:"We ___ a big family.",opts:["is","am","are","be"],ans:2},
+      {q:"Как переводится «father»?",opts:["мама","брат","папа","сестра"],ans:2},
+      {q:"My mother ___ a teacher.",opts:["am","are","is","be"],ans:2},
+    ]
+  },
+  {
+    id:2, stage:1, title:"Цвета и предметы",
+    icon:"🎨", level:"A1",
+    vocab:[
+      {word:"red",trans:"/red/",ru:"красный"},
+      {word:"blue",trans:"/bluː/",ru:"синий"},
+      {word:"green",trans:"/ɡriːn/",ru:"зелёный"},
+      {word:"yellow",trans:"/ˈjeləʊ/",ru:"жёлтый"},
+      {word:"bag",trans:"/bæɡ/",ru:"сумка"},
+      {word:"book",trans:"/bʊk/",ru:"книга"},
+      {word:"pencil",trans:"/ˈpensɪl/",ru:"карандаш"},
+      {word:"desk",trans:"/desk/",ru:"парта / стол"},
+    ],
+    grammar:{
+      title:"Артикль: a / an",
+      explanation:"<b>A</b> ставится перед согласными звуками: <em>a book, a pencil</em>. <b>An</b> ставится перед гласными звуками: <em>an apple, an orange</em>. Артикль показывает, что предмет один и впервые упоминается.",
+      examples:[
+        {en:"I have a red pencil.",ru:"У меня красный карандаш."},
+        {en:"She has an old book.",ru:"У неё старая книга."},
+        {en:"There is a blue bag on the desk.",ru:"На парте синяя сумка."},
+      ]
+    },
+    reading:{
+      text:"Look at my classroom! There is a big <strong>green</strong> board. I have a <strong>blue</strong> bag. In my bag there is a <strong>book</strong>, three <strong>pencils</strong> — one red, one yellow and one green. My <strong>desk</strong> is brown. I love my classroom!",
+      questions:[
+        {q:"What colour is the board?",key:"green"},
+        {q:"What colour is her bag?",key:"blue"},
+        {q:"How many pencils does she have?",key:"three"},
+      ]
+    },
+    test:[
+      {q:"___ orange is on the table.",opts:["A","An","The","—"],ans:1},
+      {q:"I have ___ pencil.",opts:["an","the","a","—"],ans:2},
+      {q:"Как переводится «yellow»?",opts:["красный","зелёный","синий","жёлтый"],ans:3},
+      {q:"There is ___ big book.",opts:["an","a","the","—"],ans:1},
+      {q:"Как переводится «desk»?",opts:["книга","карандаш","стол","сумка"],ans:2},
+    ]
+  },
+  {
+    id:3, stage:1, title:"Еда и напитки",
+    icon:"🍎", level:"A1",
+    vocab:[
+      {word:"apple",trans:"/ˈæpəl/",ru:"яблоко"},
+      {word:"bread",trans:"/bred/",ru:"хлеб"},
+      {word:"milk",trans:"/mɪlk/",ru:"молоко"},
+      {word:"water",trans:"/ˈwɔːtə/",ru:"вода"},
+      {word:"chicken",trans:"/ˈtʃɪkɪn/",ru:"курица"},
+      {word:"rice",trans:"/raɪs/",ru:"рис"},
+      {word:"juice",trans:"/dʒuːs/",ru:"сок"},
+      {word:"hungry",trans:"/ˈhʌŋɡri/",ru:"голодный"},
+    ],
+    grammar:{
+      title:"Глагол have got",
+      explanation:"<b>Have got</b> используется для описания того, что у тебя есть. В 3-м лице единственного числа: <b>has got</b>. Отрицание: <b>haven't got / hasn't got</b>.",
+      examples:[
+        {en:"I have got an apple and some bread.",ru:"У меня есть яблоко и немного хлеба."},
+        {en:"She has got a glass of milk.",ru:"У неё есть стакан молока."},
+        {en:"We haven't got any juice.",ru:"У нас нет сока."},
+      ]
+    },
+    reading:{
+      text:"Every morning I eat <strong>bread</strong> with <strong>butter</strong> and drink a glass of <strong>milk</strong>. For lunch I have <strong>rice</strong> and <strong>chicken</strong>. In the afternoon I eat an <strong>apple</strong>. I am not <strong>hungry</strong> at night because I eat well during the day!",
+      questions:[
+        {q:"What does she drink in the morning?",key:"milk"},
+        {q:"What does she have for lunch?",key:"rice"},
+        {q:"What fruit does she eat?",key:"apple"},
+      ]
+    },
+    test:[
+      {q:"I ___ got a big apple.",opts:["has","have","am","is"],ans:1},
+      {q:"She ___ got any juice.",opts:["haven't","hasn't","aren't","isn't"],ans:1},
+      {q:"Как переводится «hungry»?",opts:["сытый","жажда","голодный","вкусный"],ans:2},
+      {q:"We ___ got some water.",opts:["has","have","is","are"],ans:1},
+      {q:"Как переводится «bread»?",opts:["молоко","сок","рис","хлеб"],ans:3},
+    ]
+  },
+  // STAGE 2
+  {
+    id:4, stage:2, title:"Мой день",
+    icon:"⏰", level:"A1 Movers",
+    vocab:[
+      {word:"wake up",trans:"/weɪk ʌp/",ru:"просыпаться"},
+      {word:"breakfast",trans:"/ˈbrekfəst/",ru:"завтрак"},
+      {word:"school",trans:"/skuːl/",ru:"школа"},
+      {word:"homework",trans:"/ˈhəʊmwɜːk/",ru:"домашнее задание"},
+      {word:"dinner",trans:"/ˈdɪnə/",ru:"ужин"},
+      {word:"sleep",trans:"/sliːp/",ru:"спать"},
+      {word:"usually",trans:"/ˈjuːʒuəli/",ru:"обычно"},
+      {word:"always",trans:"/ˈɔːlweɪz/",ru:"всегда"},
+    ],
+    grammar:{
+      title:"Present Simple: распорядок дня",
+      explanation:"<b>Present Simple</b> используется для регулярных действий и привычек. Добавляй <b>-s/-es</b> для he/she/it: <em>he wakes, she goes, it starts</em>. С I/you/we/they форма не меняется.",
+      examples:[
+        {en:"I always wake up at 7 o'clock.",ru:"Я всегда просыпаюсь в 7 часов."},
+        {en:"She usually eats breakfast at home.",ru:"Она обычно завтракает дома."},
+        {en:"We go to school every day.",ru:"Мы ходим в школу каждый день."},
+      ]
+    },
+    reading:{
+      text:"I <strong>wake up</strong> at seven o'clock every morning. I have <strong>breakfast</strong> — usually bread and milk. Then I go to <strong>school</strong>. School starts at eight-thirty. After school I do my <strong>homework</strong>. In the evening we have <strong>dinner</strong> together. I go to <strong>sleep</strong> at nine o'clock. I like my day!",
+      questions:[
+        {q:"What time does she wake up?",key:"seven"},
+        {q:"When does school start?",key:"eight"},
+        {q:"What does she do after school?",key:"homework"},
+      ]
+    },
+    test:[
+      {q:"She always ___ up at 7.",opts:["wake","wakes","is wake","waking"],ans:1},
+      {q:"We ___ to school every day.",opts:["goes","going","go","is go"],ans:2},
+      {q:"Как переводится «usually»?",opts:["всегда","никогда","обычно","иногда"],ans:2},
+      {q:"He ___ his homework in the evening.",opts:["do","does","doing","is do"],ans:1},
+      {q:"Как переводится «breakfast»?",opts:["обед","завтрак","ужин","перекус"],ans:1},
+    ]
+  },
+  {
+    id:5, stage:2, title:"Животные и природа",
+    icon:"🦁", level:"A1 Movers",
+    vocab:[
+      {word:"lion",trans:"/ˈlaɪən/",ru:"лев"},
+      {word:"elephant",trans:"/ˈelɪfənt/",ru:"слон"},
+      {word:"forest",trans:"/ˈfɒrɪst/",ru:"лес"},
+      {word:"river",trans:"/ˈrɪvə/",ru:"река"},
+      {word:"big",trans:"/bɪɡ/",ru:"большой"},
+      {word:"fast",trans:"/fɑːst/",ru:"быстрый"},
+      {word:"swim",trans:"/swɪm/",ru:"плавать"},
+      {word:"run",trans:"/rʌn/",ru:"бегать"},
+    ],
+    grammar:{
+      title:"Can / Can't: умения и способности",
+      explanation:"<b>Can</b> используется для обозначения умений и возможностей. Оно не изменяется по лицам: <em>I can, he can, she can</em>. Отрицание: <b>can't (cannot)</b>. После can всегда инфинитив без to.",
+      examples:[
+        {en:"A lion can run very fast.",ru:"Лев умеет очень быстро бегать."},
+        {en:"Elephants can swim in the river.",ru:"Слоны умеют плавать в реке."},
+        {en:"I can't fly, but I can jump!",ru:"Я не умею летать, но умею прыгать!"},
+      ]
+    },
+    reading:{
+      text:"Lions live in Africa. They are big and <strong>fast</strong>. A lion <strong>can run</strong> 80 kilometres per hour! <strong>Elephants</strong> are the biggest animals on land. They <strong>can swim</strong> in a <strong>river</strong>. In the <strong>forest</strong> you can find many animals — foxes, deer and bears. Animals are amazing!",
+      questions:[
+        {q:"How fast can a lion run?",key:"80"},
+        {q:"Where do elephants swim?",key:"river"},
+        {q:"Name one animal that lives in the forest.",key:"fox"},
+      ]
+    },
+    test:[
+      {q:"A fish ___ swim.",opts:["can't","can","is","are"],ans:1},
+      {q:"I ___ fly. I am not a bird.",opts:["can","can't","am","is"],ans:1},
+      {q:"Как переводится «forest»?",opts:["река","горы","море","лес"],ans:3},
+      {q:"Elephants ___ very big.",opts:["can","are","am","is"],ans:1},
+      {q:"Как переводится «fast»?",opts:["медленный","большой","быстрый","красивый"],ans:2},
+    ]
+  },
+  {
+    id:6, stage:2, title:"Путешествия",
+    icon:"✈️", level:"A1 Movers",
+    vocab:[
+      {word:"travel",trans:"/ˈtrævəl/",ru:"путешествовать"},
+      {word:"airport",trans:"/ˈeəpɔːt/",ru:"аэропорт"},
+      {word:"ticket",trans:"/ˈtɪkɪt/",ru:"билет"},
+      {word:"hotel",trans:"/həʊˈtel/",ru:"отель"},
+      {word:"suitcase",trans:"/ˈsuːtkeɪs/",ru:"чемодан"},
+      {word:"passport",trans:"/ˈpɑːspɔːt/",ru:"паспорт"},
+      {word:"country",trans:"/ˈkʌntri/",ru:"страна"},
+      {word:"map",trans:"/mæp/",ru:"карта"},
+    ],
+    grammar:{
+      title:"There is / There are",
+      explanation:"<b>There is</b> (есть) используется с единственным числом, <b>there are</b> — со множественным. Отрицания: <em>There isn't / There aren't</em>. Вопрос: <em>Is there…? / Are there…?</em>",
+      examples:[
+        {en:"There is a big airport in London.",ru:"В Лондоне есть большой аэропорт."},
+        {en:"There are many hotels near the sea.",ru:"Рядом с морем много отелей."},
+        {en:"Is there a map in your bag?",ru:"У тебя в сумке есть карта?"},
+      ]
+    },
+    reading:{
+      text:"Last summer my family went on a trip to Spain! We packed our <strong>suitcases</strong> and went to the <strong>airport</strong>. Dad had our <strong>passports</strong> and <strong>tickets</strong>. The flight was two hours. In Spain there was a big <strong>hotel</strong> near the sea. There were many beautiful places to visit. I love <strong>travelling</strong>!",
+      questions:[
+        {q:"Where did the family travel?",key:"spain"},
+        {q:"How long was the flight?",key:"two"},
+        {q:"Where was the hotel?",key:"sea"},
+      ]
+    },
+    test:[
+      {q:"There ___ a big hotel here.",opts:["are","is","am","be"],ans:1},
+      {q:"There ___ many tickets.",opts:["is","am","are","be"],ans:2},
+      {q:"Как переводится «passport»?",opts:["билет","чемодан","карта","паспорт"],ans:3},
+      {q:"___ there a map in your bag?",opts:["Are","Am","Is","Be"],ans:2},
+      {q:"Как переводится «airport»?",opts:["вокзал","отель","аэропорт","порт"],ans:2},
+    ]
+  },
+  // STAGE 3
+  {
+    id:7, stage:3, title:"Школа и предметы",
+    icon:"📐", level:"A2 Flyers",
+    vocab:[
+      {word:"subject",trans:"/ˈsʌbdʒɪkt/",ru:"предмет (учебный)"},
+      {word:"maths",trans:"/mæθs/",ru:"математика"},
+      {word:"science",trans:"/ˈsaɪəns/",ru:"наука / природоведение"},
+      {word:"history",trans:"/ˈhɪstri/",ru:"история"},
+      {word:"exam",trans:"/ɪɡˈzæm/",ru:"экзамен"},
+      {word:"difficult",trans:"/ˈdɪfɪkəlt/",ru:"трудный"},
+      {word:"favourite",trans:"/ˈfeɪvərɪt/",ru:"любимый"},
+      {word:"study",trans:"/ˈstʌdi/",ru:"учиться / изучать"},
+    ],
+    grammar:{
+      title:"Present Simple: вопросы и отрицания",
+      explanation:"Вопросы и отрицания в Present Simple строятся с помощью <b>do/does</b>. Для I/you/we/they используем <b>do</b>, для he/she/it — <b>does</b>. В вопросе: <em>Do you…? Does she…?</em> В отрицании: <em>I don't… / She doesn't…</em>",
+      examples:[
+        {en:"Do you like maths?",ru:"Тебе нравится математика?"},
+        {en:"She doesn't study history on Fridays.",ru:"По пятницам она не изучает историю."},
+        {en:"Does he find science difficult?",ru:"Он считает природоведение трудным?"},
+      ]
+    },
+    reading:{
+      text:"My <strong>favourite subject</strong> is <strong>science</strong>. I love learning about planets and animals. <strong>Maths</strong> is interesting too, but sometimes <strong>difficult</strong>. I <strong>study</strong> hard before every <strong>exam</strong>. My friend Lisa doesn't like <strong>history</strong> — she says there are too many dates to remember. What is your favourite subject?",
+      questions:[
+        {q:"What is the writer's favourite subject?",key:"science"},
+        {q:"What subject does Lisa not like?",key:"history"},
+        {q:"When does the writer study hard?",key:"exam"},
+      ]
+    },
+    test:[
+      {q:"___ you like maths?",opts:["Does","Do","Is","Are"],ans:1},
+      {q:"She ___ study on Sundays.",opts:["don't","doesn't","isn't","aren't"],ans:1},
+      {q:"Как переводится «difficult»?",opts:["лёгкий","интересный","скучный","трудный"],ans:3},
+      {q:"___ he find science interesting?",opts:["Do","Does","Is","Are"],ans:1},
+      {q:"Как переводится «favourite»?",opts:["любимый","важный","старый","новый"],ans:0},
+    ]
+  },
+  {
+    id:8, stage:3, title:"Здоровье и тело",
+    icon:"🏃", level:"A2 Flyers",
+    vocab:[
+      {word:"headache",trans:"/ˈhedeɪk/",ru:"головная боль"},
+      {word:"stomach",trans:"/ˈstʌmək/",ru:"желудок / живот"},
+      {word:"doctor",trans:"/ˈdɒktə/",ru:"доктор"},
+      {word:"medicine",trans:"/ˈmedɪsən/",ru:"лекарство"},
+      {word:"healthy",trans:"/ˈhelθi/",ru:"здоровый"},
+      {word:"exercise",trans:"/ˈeksəsaɪz/",ru:"упражнение / зарядка"},
+      {word:"tired",trans:"/ˈtaɪəd/",ru:"уставший"},
+      {word:"feel",trans:"/fiːl/",ru:"чувствовать себя"},
+    ],
+    grammar:{
+      title:"Present Continuous: что происходит сейчас",
+      explanation:"<b>Present Continuous</b> описывает действие, которое происходит прямо сейчас. Образуется: <em>am/is/are + глагол-ing</em>. Слова-маркеры: <em>now, at the moment, look!</em>",
+      examples:[
+        {en:"I am not feeling well today.",ru:"Сегодня я чувствую себя нехорошо."},
+        {en:"She is doing her morning exercise now.",ru:"Она сейчас делает утреннюю зарядку."},
+        {en:"The doctor is talking to the patient.",ru:"Доктор разговаривает с пациентом."},
+      ]
+    },
+    reading:{
+      text:"Tom has a bad <strong>headache</strong> today. He is not going to school. His mum is calling the <strong>doctor</strong>. The doctor says Tom must drink water and take some <strong>medicine</strong>. Tom is <strong>feeling</strong> <strong>tired</strong>. His mum brings soup and says: 'You need rest. Tomorrow you will <strong>feel</strong> <strong>healthy</strong> again!' Tom hopes she is right.",
+      questions:[
+        {q:"What problem does Tom have?",key:"headache"},
+        {q:"Who does his mum call?",key:"doctor"},
+        {q:"What does the doctor tell Tom to take?",key:"medicine"},
+      ]
+    },
+    test:[
+      {q:"She ___ (feel) better now.",opts:["feel","feels","is feeling","are feeling"],ans:2},
+      {q:"I ___ (not do) exercise today.",opts:["isn't doing","am not doing","aren't doing","not doing"],ans:1},
+      {q:"Как переводится «tired»?",opts:["здоровый","больной","уставший","голодный"],ans:2},
+      {q:"___ you feeling ok?",opts:["Is","Do","Are","Am"],ans:2},
+      {q:"Как переводится «exercise»?",opts:["отдых","медицина","питание","зарядка"],ans:3},
+    ]
+  },
+  {
+    id:9, stage:3, title:"Хобби и свободное время",
+    icon:"🎮", level:"A2 Flyers",
+    vocab:[
+      {word:"hobby",trans:"/ˈhɒbi/",ru:"хобби"},
+      {word:"painting",trans:"/ˈpeɪntɪŋ/",ru:"рисование / живопись"},
+      {word:"chess",trans:"/tʃes/",ru:"шахматы"},
+      {word:"collect",trans:"/kəˈlekt/",ru:"коллекционировать"},
+      {word:"spend",trans:"/spend/",ru:"тратить (время)"},
+      {word:"enjoy",trans:"/ɪnˈdʒɔɪ/",ru:"получать удовольствие"},
+      {word:"free time",trans:"/friː taɪm/",ru:"свободное время"},
+      {word:"outdoor",trans:"/ˈaʊtdɔː/",ru:"на улице / активный отдых"},
+    ],
+    grammar:{
+      title:"Герундий после enjoy / like / love / hate",
+      explanation:"После глаголов <b>enjoy, like, love, hate, prefer</b> следующий глагол принимает форму <b>-ing</b> (герундий). Это НЕ Present Continuous — просто форма глагола в роли существительного.",
+      examples:[
+        {en:"I enjoy playing chess in the evenings.",ru:"Мне нравится играть в шахматы по вечерам."},
+        {en:"She loves painting pictures of animals.",ru:"Она обожает рисовать животных."},
+        {en:"Do you like spending time outdoors?",ru:"Тебе нравится проводить время на улице?"},
+      ]
+    },
+    reading:{
+      text:"In my <strong>free time</strong> I have many <strong>hobbies</strong>. I love <strong>painting</strong> — I draw animals and landscapes. I also enjoy playing <strong>chess</strong> with my dad. He always wins! My friend Kate likes to <strong>collect</strong> stamps from different countries. I prefer <strong>outdoor</strong> activities — I <strong>spend</strong> a lot of time cycling and playing football. I really <strong>enjoy</strong> being busy!",
+      questions:[
+        {q:"What does the writer love doing?",key:"painting"},
+        {q:"Who does she play chess with?",key:"dad"},
+        {q:"What does Kate collect?",key:"stamps"},
+      ]
+    },
+    test:[
+      {q:"I enjoy ___ (read) books.",opts:["read","reads","reading","to read"],ans:2},
+      {q:"She loves ___ (paint) animals.",opts:["paint","painting","painted","paints"],ans:1},
+      {q:"Как переводится «collect»?",opts:["тратить","получать","коллекционировать","рисовать"],ans:2},
+      {q:"Do you like ___ (spend) time outdoors?",opts:["spend","spends","spending","spent"],ans:2},
+      {q:"Как переводится «free time»?",opts:["рабочее время","свободное время","хобби","отдых"],ans:1},
+    ]
+  },
+  // STAGE 4
+  {
+    id:10, stage:4, title:"Мнения и обсуждения",
+    icon:"💬", level:"B1 Preliminary",
+    vocab:[
+      {word:"opinion",trans:"/əˈpɪnjən/",ru:"мнение"},
+      {word:"agree",trans:"/əˈɡriː/",ru:"соглашаться"},
+      {word:"disagree",trans:"/ˌdɪsəˈɡriː/",ru:"не соглашаться"},
+      {word:"argue",trans:"/ˈɑːɡjuː/",ru:"спорить"},
+      {word:"suggest",trans:"/səˈdʒest/",ru:"предлагать"},
+      {word:"therefore",trans:"/ˈðeəfɔː/",ru:"поэтому / следовательно"},
+      {word:"however",trans:"/haʊˈevə/",ru:"однако"},
+      {word:"although",trans:"/ɔːlˈðəʊ/",ru:"хотя"},
+    ],
+    grammar:{
+      title:"Модальные глаголы: should / shouldn't",
+      explanation:"<b>Should</b> выражает совет или рекомендацию («следует», «стоит»). <b>Shouldn't</b> — отрицательный совет. После should всегда инфинитив без to. Should не изменяется по лицам.",
+      examples:[
+        {en:"In my opinion, we should listen to different views.",ru:"По-моему, нам следует слушать разные точки зрения."},
+        {en:"However, you shouldn't argue without good reasons.",ru:"Однако не стоит спорить без весомых оснований."},
+        {en:"I think people should share their opinions politely.",ru:"Я считаю, люди должны высказывать своё мнение вежливо."},
+      ]
+    },
+    reading:{
+      text:"Do you think children should use smartphones at school? Many students <strong>agree</strong> that phones help them study. <strong>However</strong>, teachers often <strong>disagree</strong>. In their <strong>opinion</strong>, phones distract students. I <strong>suggest</strong> a compromise: phones <strong>should</b> be allowed only during break time. <strong>Although</strong> it is a difficult question, talking and listening to each other is always the best way to find an answer.",
+      questions:[
+        {q:"What do many students think about phones at school?",key:"help"},
+        {q:"What does the writer suggest?",key:"break"},
+        {q:"What is always the best way to find an answer?",key:"talking"},
+      ]
+    },
+    test:[
+      {q:"In my ___, we should talk more.",opts:["agree","opinion","suggest","argue"],ans:1},
+      {q:"You ___ use your phone in class.",opts:["should","shouldn't","would","can"],ans:1},
+      {q:"Как переводится «however»?",opts:["поэтому","хотя","однако","следовательно"],ans:2},
+      {q:"I ___ that we try a new idea.",opts:["disagree","argue","suggest","therefore"],ans:2},
+      {q:"Как переводится «although»?",opts:["однако","поэтому","хотя","всегда"],ans:2},
+    ]
+  },
+  {
+    id:11, stage:4, title:"Окружающая среда",
+    icon:"🌍", level:"B1 Preliminary",
+    vocab:[
+      {word:"environment",trans:"/ɪnˈvaɪrənmənt/",ru:"окружающая среда"},
+      {word:"pollution",trans:"/pəˈluːʃən/",ru:"загрязнение"},
+      {word:"recycle",trans:"/ˌriːˈsaɪkəl/",ru:"перерабатывать"},
+      {word:"renewable",trans:"/rɪˈnjuːəbəl/",ru:"возобновляемый"},
+      {word:"reduce",trans:"/rɪˈdjuːs/",ru:"сокращать"},
+      {word:"waste",trans:"/weɪst/",ru:"отходы / мусор"},
+      {word:"protect",trans:"/prəˈtekt/",ru:"защищать"},
+      {word:"climate",trans:"/ˈklaɪmɪt/",ru:"климат"},
+    ],
+    grammar:{
+      title:"First Conditional: реальные условия",
+      explanation:"<b>First Conditional</b> описывает реальные или вероятные условия. Структура: <em>If + Present Simple, will + инфинитив</em>. Часть с «if» может стоять как в начале, так и в конце предложения.",
+      examples:[
+        {en:"If we recycle more, we will reduce waste.",ru:"Если мы будем больше перерабатывать, мы сократим отходы."},
+        {en:"The climate will change if we don't protect forests.",ru:"Климат изменится, если мы не будем защищать леса."},
+        {en:"If people use renewable energy, pollution will decrease.",ru:"Если люди будут использовать возобновляемую энергию, загрязнение уменьшится."},
+      ]
+    },
+    reading:{
+      text:"Our <strong>planet</strong> has a serious problem: <strong>pollution</strong>. Factories and cars produce dirty air and dirty water. If we don't act now, the <strong>climate</strong> will change even more. But there is hope! If every person <strong>recycles</strong> their <strong>waste</strong>, we will <strong>reduce</strong> pollution a lot. We should also use <strong>renewable</strong> energy like solar and wind power. Let's all <strong>protect</strong> our <strong>environment</strong>!",
+      questions:[
+        {q:"What is the serious problem mentioned?",key:"pollution"},
+        {q:"What happens if we don't act now?",key:"climate"},
+        {q:"Name one type of renewable energy.",key:"solar"},
+      ]
+    },
+    test:[
+      {q:"If we recycle, we ___ reduce waste.",opts:["would","will","can","should"],ans:1},
+      {q:"If people ___ (not protect) forests, climate will change.",opts:["don't protect","won't protect","didn't protect","not protect"],ans:0},
+      {q:"Как переводится «pollution»?",opts:["климат","отходы","загрязнение","переработка"],ans:2},
+      {q:"If she ___ (use) solar energy, the air will be cleaner.",opts:["use","uses","will use","used"],ans:1},
+      {q:"Как переводится «renewable»?",opts:["опасный","чистый","загрязнённый","возобновляемый"],ans:3},
+    ]
+  },
+  {
+    id:12, stage:4, title:"Планы на будущее",
+    icon:"🚀", level:"B1 Preliminary",
+    vocab:[
+      {word:"career",trans:"/kəˈrɪə/",ru:"карьера"},
+      {word:"university",trans:"/ˌjuːnɪˈvɜːsɪti/",ru:"университет"},
+      {word:"achieve",trans:"/əˈtʃiːv/",ru:"достигать"},
+      {word:"dream",trans:"/driːm/",ru:"мечта"},
+      {word:"ambitious",trans:"/æmˈbɪʃəs/",ru:"амбициозный"},
+      {word:"improve",trans:"/ɪmˈpruːv/",ru:"улучшать"},
+      {word:"opportunity",trans:"/ˌɒpəˈtjuːnɪti/",ru:"возможность / шанс"},
+      {word:"skill",trans:"/skɪl/",ru:"навык / умение"},
+    ],
+    grammar:{
+      title:"Going to vs Will: планы и предсказания",
+      explanation:"<b>Going to</b> используется для планов и намерений, которые уже решены. <b>Will</b> — для спонтанных решений, обещаний и предсказаний. Оба варианта говорят о будущем, но с разным оттенком уверенности.",
+      examples:[
+        {en:"I'm going to study at university when I'm older.",ru:"Когда я вырасту, я планирую учиться в университете."},
+        {en:"I think technology will create new career opportunities.",ru:"Я думаю, технологии создадут новые карьерные возможности."},
+        {en:"She is going to improve her English skills this year.",ru:"В этом году она планирует улучшить свои навыки английского."},
+      ]
+    },
+    reading:{
+      text:"Everyone has <strong>dreams</strong> for the future. I am <strong>going to</strong> work hard and <strong>achieve</strong> my goals. My <strong>dream career</strong> is to become a software engineer. I think it is an <strong>ambitious</strong> plan, but I believe that with the right <strong>skills</strong> and <strong>opportunities</strong>, anything is possible. I <strong>will</strong> study hard, <strong>improve</strong> my English, and perhaps go to <strong>university</strong>. The future looks exciting!",
+      questions:[
+        {q:"What is the writer's dream career?",key:"engineer"},
+        {q:"What does the writer plan to improve?",key:"english"},
+        {q:"Where does the writer want to go?",key:"university"},
+      ]
+    },
+    test:[
+      {q:"I ___ going to study medicine.",opts:["will","am","is","are"],ans:1},
+      {q:"I think robots ___ help people in the future.",opts:["are going to","will","are","going to"],ans:1},
+      {q:"Как переводится «achieve»?",opts:["мечтать","учиться","достигать","улучшать"],ans:2},
+      {q:"She ___ going to improve her skills.",opts:["will","are","is","am"],ans:2},
+      {q:"Как переводится «opportunity»?",opts:["навык","карьера","мечта","возможность"],ans:3},
+    ]
+  }
+];
+
+const STAGES = [
+  {id:1, name:"Старт", level:"Pre A1 / A1 Movers", color:"#6C63FF"},
+  {id:2, name:"Расширение", level:"A1 Movers", color:"#FF6B6B"},
+  {id:3, name:"Закрепление", level:"A2 Flyers", color:"#22C55E"},
+  {id:4, name:"Переход к B1", level:"B1 Preliminary", color:"#F59E0B"},
+];
+
+const BADGES = [
+  {id:"first_lesson", icon:"⭐", name:"Первый урок", desc:"Пройди первый урок"},
+  {id:"streak_3",     icon:"🔥", name:"3 дня подряд", desc:"3-дневный стрик"},
+  {id:"streak_7",     icon:"🌟", name:"Неделя!", desc:"7-дневный стрик"},
+  {id:"streak_14",    icon:"💫", name:"Две недели", desc:"14-дневный стрик"},
+  {id:"stage_1",      icon:"🏅", name:"Этап 1 пройден", desc:"Уровень A1"},
+  {id:"stage_2",      icon:"🥈", name:"Этап 2 пройден", desc:"Уровень A1 Movers"},
+  {id:"stage_3",      icon:"🥇", name:"Этап 3 пройден", desc:"Уровень A2 Flyers"},
+  {id:"stage_4",      icon:"🏆", name:"Финал! B1!", desc:"B1 Preliminary"},
+  {id:"perfect_test", icon:"💯", name:"Тест без ошибок", desc:"100% в тесте"},
+  {id:"vocab_30",     icon:"📖", name:"30 слов", desc:"Изучено 30+ слов"},
+  {id:"vocab_60",     icon:"📚", name:"60 слов", desc:"Изучено 60+ слов"},
+];
+
+// ===================== STATE =====================
+let state = {
+  childName: "",
+  completedLessons: {},
+  streak: 0,
+  lastStudyDate: "",
+  badges: [],
+  dailyMinutes: {},
+  totalMinutes: 0,
+  mode: "child"
+};
+
+let currentLesson = null;
+let vocabIndex = 0;
+let vocabFlipped = false;
+let testAnswers = [];
+let testCurrent = 0;
+let testAnswered = false;
+let lessonStartTime = 0;
+let readingChecked = false;
+
+// ===================== PERSISTENCE =====================
+function saveState() {
+  localStorage.setItem('et_state', JSON.stringify(state));
+}
+
+function loadState() {
+  const s = localStorage.getItem('et_state');
+  if (s) {
+    try { state = {...state, ...JSON.parse(s)}; } catch(e){}
+  }
+}
+
+// ===================== NAVIGATION =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ===================== ONBOARDING =====================
+function startOnboarding() {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) { document.getElementById('name-input').focus(); return; }
+  state.childName = name;
+  saveState();
+  renderHome();
+  showScreen('home');
+}
+
+// ===================== STREAK =====================
+function updateStreak() {
+  const today = new Date().toISOString().slice(0,10);
+  if (state.lastStudyDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  if (state.lastStudyDate === yesterday) {
+    state.streak++;
+  } else if (state.lastStudyDate !== today) {
+    state.streak = 1;
+  }
+  state.lastStudyDate = today;
+  saveState();
+}
+
+function addDailyMinutes(mins) {
+  const today = new Date().toISOString().slice(0,10);
+  state.dailyMinutes[today] = (state.dailyMinutes[today] || 0) + mins;
+  state.totalMinutes = (state.totalMinutes || 0) + mins;
+  saveState();
+}
+
+// ===================== HOME =====================
+function renderHome() {
+  updateStreak();
+  const done = Object.keys(state.completedLessons).length;
+  const pct = Math.round(done / LESSONS.length * 100);
+  document.getElementById('banner-greeting').textContent = `Привет, ${state.childName}! 👋`;
+  const hour = new Date().getHours();
+  const sub = hour < 12 ? "Доброе утро! Готов к занятию?" : hour < 17 ? "Добрый день! Продолжаем учиться?" : "Добрый вечер! Время английского!";
+  document.getElementById('banner-sub').textContent = sub;
+  document.getElementById('overall-progress-fill').style.width = pct + '%';
+  document.getElementById('overall-progress-label').textContent = `${done} из ${LESSONS.length} уроков · ${pct}%`;
+  document.getElementById('streak-display').textContent = `🔥 ${state.streak}`;
+
+  // Next lesson
+  const nextLesson = LESSONS.find(l => !state.completedLessons[l.id]);
+  const nw = document.getElementById('next-lesson-wrap');
+  if (nextLesson) {
+    nw.innerHTML = `
+      <div class="next-lesson-card" onclick="openLesson(${nextLesson.id})">
+        <div class="label">Следующий урок</div>
+        <h3>${nextLesson.icon} ${nextLesson.title}</h3>
+        <p>Этап ${nextLesson.stage} · ${nextLesson.level}</p>
+        <div class="meta"><span>📖 Слова</span><span>📝 Грамматика</span><span>📄 Чтение</span><span>✅ Тест</span></div>
+      </div>`;
+  } else {
+    nw.innerHTML = `<div class="card" style="text-align:center;padding:20px">🎉 <strong>Все уроки пройдены!</strong><br><span class="text-muted">Отличная работа, ${state.childName}!</span></div>`;
+  }
+
+  // Lessons by stage
+  const list = document.getElementById('lessons-list');
+  list.innerHTML = '';
+  STAGES.forEach(stage => {
+    const stageLessons = LESSONS.filter(l => l.stage === stage.id);
+    const stageDone = stageLessons.filter(l => state.completedLessons[l.id]).length;
+    const div = document.createElement('div');
+    div.className = 'stage-block';
+    div.innerHTML = `<div class="stage-header"><span class="stage-name">${stage.name}</span><span class="stage-badge">${stageDone}/${stageLessons.length}</span></div>`;
+    stageLessons.forEach((lesson, idx) => {
+      const isDone = !!state.completedLessons[lesson.id];
+      const prevDone = idx === 0 || !!state.completedLessons[stageLessons[idx-1].id];
+      const firstStageLesson = stage.id === 1 ? true : !!state.completedLessons[LESSONS.filter(l=>l.stage===stage.id-1).pop().id];
+      const isLocked = !isDone && !(prevDone && firstStageLesson);
+      const score = state.completedLessons[lesson.id]?.score;
+      const iconClass = isDone ? 'done' : (isLocked ? 'locked' : 'next');
+      const iconEmoji = isDone ? '✅' : (isLocked ? '🔒' : lesson.icon);
+      div.innerHTML += `
+        <div class="lesson-item ${isLocked ? 'locked' : ''}" ${isLocked ? '' : `onclick="openLesson(${lesson.id})"`}>
+          <div class="lesson-icon ${iconClass}">${iconEmoji}</div>
+          <div class="lesson-info">
+            <div class="lesson-title">${lesson.title}</div>
+            <div class="lesson-meta">${lesson.level} · ~15 мин</div>
+          </div>
+          ${isDone ? `<div class="lesson-score">${score}%</div>` : ''}
+        </div>`;
+    });
+    list.appendChild(div);
+  });
+
+  // Mode buttons
+  document.getElementById('mode-child-btn').classList.toggle('active', state.mode === 'child');
+  document.getElementById('mode-parent-btn').classList.toggle('active', state.mode === 'parent');
+}
+
+// ===================== MODE =====================
+function setMode(m) {
+  state.mode = m;
+  saveState();
+  if (m === 'parent') {
+    renderParent();
+    showScreen('parent');
+  } else {
+    renderHome();
+    showScreen('home');
+  }
+}
+
+// ===================== LESSON FLOW =====================
+function openLesson(id) {
+  currentLesson = LESSONS.find(l => l.id === id);
+  if (!currentLesson) return;
+  lessonStartTime = Date.now();
+  startVocab();
+}
+
+function confirmLeaveLesson() {
+  showToast('Нажми ещё раз для выхода', 'warn');
+  if (confirmLeaveLesson._pending) {
+    clearTimeout(confirmLeaveLesson._pending);
+    confirmLeaveLesson._pending = null;
+    goHome();
+    return;
+  }
+  confirmLeaveLesson._pending = setTimeout(() => { confirmLeaveLesson._pending = null; }, 2000);
+}
+
+function goHome() {
+  renderHome();
+  showScreen('home');
+}
+
+// ---- VOCAB ----
+function startVocab() {
+  vocabIndex = 0;
+  vocabFlipped = false;
+  renderVocabCard();
+  showScreen('vocab');
+}
+
+function renderVocabCard() {
+  const words = currentLesson.vocab;
+  const w = words[vocabIndex];
+  document.getElementById('vc-word').textContent = w.word;
+  document.getElementById('vc-trans').textContent = w.trans;
+  document.getElementById('vc-ru').textContent = w.ru;
+  document.getElementById('vc-ru').style.display = vocabFlipped ? 'block' : 'none';
+  document.getElementById('vc-hint').textContent = vocabFlipped ? '👆 Нажми снова, чтобы скрыть' : 'Нажми, чтобы увидеть перевод';
+  document.getElementById('vocab-counter').textContent = `${vocabIndex+1} / ${words.length}`;
+  document.getElementById('vocab-prev').disabled = vocabIndex === 0;
+  document.getElementById('vocab-next').textContent = vocabIndex === words.length-1 ? 'К грамматике →' : 'Далее →';
+
+  // dots
+  const dots = document.getElementById('vocab-dots');
+  dots.innerHTML = words.map((_, i) => `<div class="dot ${i < vocabIndex ? 'done' : i === vocabIndex ? 'active' : ''}"></div>`).join('');
+
+  // anim
+  document.getElementById('vocab-card').classList.remove('anim-pop');
+  void document.getElementById('vocab-card').offsetWidth;
+  document.getElementById('vocab-card').classList.add('anim-pop');
+}
+
+function flipVocabCard() {
+  vocabFlipped = !vocabFlipped;
+  document.getElementById('vc-ru').style.display = vocabFlipped ? 'block' : 'none';
+  document.getElementById('vc-hint').textContent = vocabFlipped ? '👆 Нажми снова, чтобы скрыть' : 'Нажми, чтобы увидеть перевод';
+}
+
+function vocabNav(dir) {
+  const words = currentLesson.vocab;
+  if (dir === 1 && vocabIndex === words.length - 1) {
+    goToGrammar();
+    return;
+  }
+  vocabIndex = Math.max(0, Math.min(words.length-1, vocabIndex + dir));
+  vocabFlipped = false;
+  renderVocabCard();
+}
+
+// ---- GRAMMAR ----
+function goToGrammar() {
+  const g = currentLesson.grammar;
+  document.getElementById('grammar-content').innerHTML = `
+    <div class="grammar-rule"><h3>${g.title}</h3><p>${g.explanation}</p></div>
+    ${g.examples.map(e => `<div class="grammar-example"><div class="en">${e.en}</div><div class="ru">${e.ru}</div></div>`).join('')}
+  `;
+  showScreen('grammar');
+}
+
+// ---- READING ----
+function goToReading() {
+  readingChecked = false;
+  const r = currentLesson.reading;
+  document.getElementById('reading-content').innerHTML = `<div class="reading-text">${r.text}</div>`;
+  document.getElementById('reading-questions').innerHTML = r.questions.map((q, i) => `
+    <div class="reading-q" id="rq-${i}">
+      <p>${i+1}. ${q.q}</p>
+      <textarea class="reading-input" id="ra-${i}" rows="2" placeholder="Напиши ответ..."></textarea>
+    </div>`).join('');
+  document.getElementById('reading-check-btn').style.display = 'block';
+  document.getElementById('reading-next-btn').style.display = 'none';
+  showScreen('reading');
+}
+
+function checkReading() {
+  const qs = currentLesson.reading.questions;
+  let allFilled = true;
+  qs.forEach((q, i) => {
+    const val = document.getElementById(`ra-${i}`).value.trim().toLowerCase();
+    if (!val) { allFilled = false; return; }
+    const correct = val.includes(q.key.toLowerCase());
+    const fb = document.getElementById(`rq-${i}`).querySelector('.feedback') || document.createElement('div');
+    fb.className = `feedback ${correct ? 'correct' : 'wrong'}`;
+    fb.textContent = correct ? '✓ Правильно!' : `✗ Подсказка: ответ содержит «${q.key}»`;
+    if (!document.getElementById(`rq-${i}`).querySelector('.feedback')) {
+      document.getElementById(`rq-${i}`).appendChild(fb);
+    }
+  });
+  if (!allFilled) { showToast('Ответь на все вопросы!', 'error'); return; }
+  readingChecked = true;
+  document.getElementById('reading-check-btn').style.display = 'none';
+  document.getElementById('reading-next-btn').style.display = 'block';
+  document.getElementById(`ra-0`).disabled = true;
+  const raAll = document.querySelectorAll('.reading-input');
+  raAll.forEach(r => r.disabled = true);
+}
+
+// ---- TEST ----
+function goToTest() {
+  testAnswers = [];
+  testCurrent = 0;
+  testAnswered = false;
+  renderTestQuestion();
+  showScreen('test');
+}
+
+function renderTestQuestion() {
+  const qs = currentLesson.test;
+  const q = qs[testCurrent];
+  document.getElementById('test-q-num').textContent = `Вопрос ${testCurrent+1} из ${qs.length}`;
+  document.getElementById('test-question').textContent = q.q;
+  document.getElementById('test-prog').style.width = ((testCurrent+1)/qs.length*100) + '%';
+  testAnswered = false;
+  document.getElementById('test-next-btn').style.display = 'none';
+
+  const opts = document.getElementById('test-options');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'test-option';
+    btn.textContent = opt;
+    btn.onclick = () => selectTestAnswer(i);
+    opts.appendChild(btn);
+  });
+}
+
+function selectTestAnswer(idx) {
+  if (testAnswered) return;
+  testAnswered = true;
+  const q = currentLesson.test[testCurrent];
+  testAnswers.push(idx);
+  const opts = document.querySelectorAll('.test-option');
+  opts.forEach((btn, i) => {
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === idx && idx !== q.ans) btn.classList.add('wrong');
+    btn.onclick = null;
+  });
+  document.getElementById('test-next-btn').style.display = 'block';
+  document.getElementById('test-next-btn').textContent = testCurrent < currentLesson.test.length-1 ? 'Следующий →' : 'Завершить ✓';
+}
+
+function nextTestQuestion() {
+  testCurrent++;
+  if (testCurrent < currentLesson.test.length) {
+    renderTestQuestion();
+  } else {
+    finishLesson();
+  }
+}
+
+// ---- RESULT ----
+function finishLesson() {
+  const correct = testAnswers.filter((a, i) => a === currentLesson.test[i].ans).length;
+  const pct = Math.round(correct / currentLesson.test.length * 100);
+  const mins = Math.max(1, Math.round((Date.now() - lessonStartTime) / 60000));
+
+  // Save progress
+  state.completedLessons[currentLesson.id] = {
+    score: pct,
+    date: new Date().toISOString().slice(0,10),
+    timeSpent: mins
+  };
+  updateStreak();
+  addDailyMinutes(mins);
+
+  // Check badges
+  const newBadges = checkBadges();
+  saveState();
+
+  // Show result
+  let emoji, label, msg;
+  if (pct >= 80) { emoji = '🎉'; label = 'Отлично!'; msg = 'Великолепный результат! Ты хорошо усвоил материал.'; }
+  else if (pct >= 60) { emoji = '👍'; label = 'Хорошо!'; msg = 'Неплохой результат. Ещё немного практики — и будет отлично!'; }
+  else { emoji = '💪'; label = 'Не сдавайся!'; msg = 'Попробуй ещё раз — повтори слова и попробуй снова!'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-score').textContent = pct + '%';
+  document.getElementById('result-label').textContent = label;
+  document.getElementById('result-msg').textContent = msg;
+
+  const nb = document.getElementById('new-badges-wrap');
+  nb.innerHTML = '';
+  newBadges.forEach(b => {
+    nb.innerHTML += `<div class="badge-earned anim-pop"><div class="emoji">${b.icon}</div><h3>Новый бейдж: ${b.name}</h3><p>${b.desc}</p></div>`;
+  });
+
+  document.getElementById('retry-btn').style.display = pct < 50 ? 'block' : 'none';
+  showScreen('result');
+}
+
+function retryLesson() {
+  openLesson(currentLesson.id);
+}
+
+// ===================== BADGES =====================
+function checkBadges() {
+  const newOnes = [];
+  const done = Object.keys(state.completedLessons).length;
+  const scores = Object.values(state.completedLessons).map(l => l.score);
+  const totalVocab = done * 7;
+
+  const conditions = {
+    first_lesson: done >= 1,
+    streak_3: state.streak >= 3,
+    streak_7: state.streak >= 7,
+    streak_14: state.streak >= 14,
+    stage_1: LESSONS.filter(l => l.stage===1).every(l => state.completedLessons[l.id]),
+    stage_2: LESSONS.filter(l => l.stage===2).every(l => state.completedLessons[l.id]),
+    stage_3: LESSONS.filter(l => l.stage===3).every(l => state.completedLessons[l.id]),
+    stage_4: LESSONS.filter(l => l.stage===4).every(l => state.completedLessons[l.id]),
+    perfect_test: scores.includes(100),
+    vocab_30: totalVocab >= 30,
+    vocab_60: totalVocab >= 60,
+  };
+
+  BADGES.forEach(b => {
+    if (!state.badges.includes(b.id) && conditions[b.id]) {
+      state.badges.push(b.id);
+      newOnes.push(b);
+    }
+  });
+  return newOnes;
+}
+
+// ===================== PARENT DASHBOARD =====================
+function renderParent() {
+  const done = Object.keys(state.completedLessons).length;
+  const scores = Object.values(state.completedLessons).map(l => l.score);
+  const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+
+  document.getElementById('m-lessons').textContent = done;
+  document.getElementById('m-streak').textContent = state.streak + '🔥';
+  document.getElementById('m-minutes').textContent = state.totalMinutes || 0;
+  document.getElementById('m-score').textContent = avg ? avg + '%' : '—';
+
+  // Activity chart (14 days)
+  const chart = document.getElementById('activity-chart');
+  chart.innerHTML = '';
+  const days = Array.from({length:14}, (_,i) => {
+    const d = new Date(Date.now() - (13-i)*86400000);
+    return d.toISOString().slice(0,10);
+  });
+  const maxMins = Math.max(1, ...days.map(d => state.dailyMinutes[d] || 0));
+  days.forEach(d => {
+    const mins = state.dailyMinutes[d] || 0;
+    const h = Math.round((mins / maxMins) * 70) + 2;
+    const label = new Date(d).toLocaleDateString('ru', {day:'numeric',month:'numeric'}).replace('.','/');
+    chart.innerHTML += `<div class="chart-bar-wrap"><div class="chart-bar" style="height:${h}px;opacity:${mins>0?1:.2}"></div><div class="chart-label">${label.split('/')[0]}</div></div>`;
+  });
+
+  // Stage progress
+  const spb = document.getElementById('stages-progress-bars');
+  spb.innerHTML = '';
+  STAGES.forEach(s => {
+    const stageLessons = LESSONS.filter(l => l.stage === s.id);
+    const doneCount = stageLessons.filter(l => state.completedLessons[l.id]).length;
+    const pct = Math.round(doneCount/stageLessons.length*100);
+    spb.innerHTML += `<div class="stage-row">
+      <div class="stage-row-header"><span class="stage-row-name">${s.name} · ${s.level}</span><span class="stage-row-pct">${pct}%</span></div>
+      <div class="stage-bar"><div class="stage-bar-fill" style="width:${pct}%;background:${s.color}"></div></div>
+    </div>`;
+  });
+
+  // Badges
+  const bg = document.getElementById('badges-showcase');
+  const earnedCount = state.badges.length;
+  document.querySelector('.card-title').textContent = `Бейджи (${earnedCount}/11)`;
+  bg.innerHTML = BADGES.map(b => `
+    <div class="badge-item">
+      <div class="badge-icon ${state.badges.includes(b.id) ? 'earned' : 'locked'}">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+    </div>`).join('');
+
+  // History
+  const hist = document.getElementById('history-tbody');
+  const entries = Object.entries(state.completedLessons)
+    .map(([id, v]) => ({...v, lesson: LESSONS.find(l=>l.id==id)}))
+    .filter(e => e.lesson)
+    .sort((a,b) => b.date.localeCompare(a.date))
+    .slice(0, 8);
+  hist.innerHTML = entries.map(e =>
+    `<tr><td>${e.lesson.icon} ${e.lesson.title}</td><td>${e.date.slice(5).replace('-','/')}</td><td>${e.score}%</td></tr>`
+  ).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:16px">Ещё нет пройденных уроков</td></tr>';
+
+  // Mode buttons
+  document.getElementById('mode-child-btn2').classList.toggle('active', false);
+  document.getElementById('mode-parent-btn2').classList.toggle('active', true);
+}
+
+// ===================== TOAST =====================
+function showToast(msg, type = 'info') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ===================== INIT =====================
+loadState();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+if (!state.childName) {
+  showScreen('onboard');
+} else if (state.mode === 'parent') {
+  renderParent();
+  showScreen('parent');
+} else {
+  renderHome();
+  showScreen('home');
+}
+</script>
+</body>
+</html>
